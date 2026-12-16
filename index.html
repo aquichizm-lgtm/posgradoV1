@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trayectoria Académica — Visor Sincerado</title>
+  <title>Trayectoria Académica — Matrícula por Intake</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
@@ -11,10 +11,10 @@
     <!-- Encabezado -->
     <header class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
-        <h1 class="text-xl md:text-2xl font-bold text-slate-900">Trayectoria Académica y Validación de Historial</h1>
-        <p class="text-sm text-slate-500">Consumo directo de JSONs precalculados desde <code>manifest_trayectoria.json</code></p>
+        <h1 class="text-xl md:text-2xl font-bold text-slate-900">Trayectoria Académica — Matrícula por Periodo e Intake</h1>
+        <p class="text-sm text-slate-500">Filtra por <code>Mat_Periodo</code> para ver cuántos alumnos se matricularon en cada intake</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
         <span id="estadoCarga" class="text-xs font-medium px-3 py-1.5 rounded-full bg-amber-100 text-amber-800">
           Esperando carga...
         </span>
@@ -27,27 +27,27 @@
       </div>
     </header>
 
-    <!-- KPIs globales -->
+    <!-- KPIs -->
     <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs text-slate-500 font-medium">Alumnos Auditados</div>
+        <div class="text-xs text-slate-500 font-medium">Alumnos en Vista</div>
         <div id="kpiAlumnos" class="text-2xl font-bold text-slate-900 mt-1">—</div>
       </div>
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs text-emerald-700 font-medium">Historial Validado</div>
-        <div id="kpiValidados" class="text-2xl font-bold text-emerald-700 mt-1">—</div>
+        <div class="text-xs text-indigo-700 font-medium">Nuevos (NE) en Periodo</div>
+        <div id="kpiNE" class="text-2xl font-bold text-indigo-700 mt-1">—</div>
       </div>
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs text-amber-700 font-medium">Revisión Pendiente</div>
-        <div id="kpiRevision" class="text-2xl font-bold text-amber-700 mt-1">—</div>
+        <div class="text-xs text-emerald-700 font-medium">Regulares (RE) en Periodo</div>
+        <div id="kpiRE" class="text-2xl font-bold text-emerald-700 mt-1">—</div>
       </div>
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs text-slate-500 font-medium">Registros Trayectoria</div>
-        <div id="kpiTrayectoria" class="text-2xl font-bold text-slate-900 mt-1">—</div>
+        <div class="text-xs text-amber-700 font-medium">Pausa / Reinc. (PA)</div>
+        <div id="kpiPA" class="text-2xl font-bold text-amber-700 mt-1">—</div>
       </div>
       <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-        <div class="text-xs text-slate-500 font-medium">Registros Cursos</div>
-        <div id="kpiCursos" class="text-2xl font-bold text-slate-900 mt-1">—</div>
+        <div class="text-xs text-slate-500 font-medium">Intakes Activos en Filtro</div>
+        <div id="kpiIntakes" class="text-2xl font-bold text-slate-900 mt-1">—</div>
       </div>
     </section>
 
@@ -66,17 +66,15 @@
         </select>
       </div>
       <div>
-        <label for="filtroPeriodo" class="block text-xs font-medium text-slate-600 mb-1">Periodo</label>
+        <label for="filtroPeriodo" class="block text-xs font-medium text-slate-600 mb-1">Periodo de Matrícula</label>
         <select id="filtroPeriodo" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white">
-          <option value="">Todos</option>
+          <option value="">Todos los periodos</option>
         </select>
       </div>
       <div>
-        <label for="filtroEstadoVal" class="block text-xs font-medium text-slate-600 mb-1">Validación Alumno</label>
-        <select id="filtroEstadoVal" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white">
-          <option value="">Todos</option>
-          <option value="HISTORIAL_VALIDADO">HISTORIAL_VALIDADO</option>
-          <option value="REVISION_PENDIENTE">REVISION_PENDIENTE</option>
+        <label for="filtroIntake" class="block text-xs font-medium text-slate-600 mb-1">Intake (Grupo Inicio)</label>
+        <select id="filtroIntake" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white">
+          <option value="">Todos los intakes</option>
         </select>
       </div>
       <div>
@@ -90,17 +88,45 @@
       </div>
       <div>
         <label for="filtroAlumno" class="block text-xs font-medium text-slate-600 mb-1">Código Alumno</label>
-        <input id="filtroAlumno" type="text" placeholder="Ej. 2022900099" class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" />
+        <input id="filtroAlumno" type="text" placeholder="Ej. 2024..." class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" />
       </div>
     </section>
 
-    <!-- Pestañas -->
+    <!-- Resumen por Intake en el Periodo de Matrícula Seleccionado -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-3.5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">Matriculados por Intake según Periodo de Matrícula</h2>
+          <p id="subtituloIntake" class="text-xs text-slate-500">Mostrando todos los periodos de matrícula</p>
+        </div>
+        <span id="totalMatriculadosIntake" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-800">
+          0 alumnos únicos
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase border-b">
+            <tr>
+              <th class="p-3">Intake (Grupo Inicio)</th>
+              <th class="p-3">Matriculados (Alumnos Únicos)</th>
+              <th class="p-3">NE</th>
+              <th class="p-3">RE</th>
+              <th class="p-3">PA</th>
+              <th class="p-3">% del Periodo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyIntakeResumen" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pestañas de detalle -->
     <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
-      <button data-tab="tabValidacion" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white">
-        Validación Alumnos
-      </button>
-      <button data-tab="tabTrayectoria" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200">
+      <button data-tab="tabTrayectoria" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white">
         Trayectoria por Periodo
+      </button>
+      <button data-tab="tabValidacion" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200">
+        Validación Alumnos
       </button>
       <button data-tab="tabResumen" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium bg-white text-slate-700 border border-slate-200">
         Resumen Periodo
@@ -113,11 +139,36 @@
       </button>
     </nav>
 
-    <!-- Panel 1: Validación Alumnos -->
-    <section id="tabValidacion" class="tab-panel bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500">
+    <!-- Panel Trayectoria -->
+    <section id="tabTrayectoria" class="tab-panel bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-3 border-b border-slate-100 text-xs text-slate-500">
+        <span id="infoTrayectoria">Mostrando hasta 200 filas</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase border-b">
+            <tr>
+              <th class="p-3">Alumno</th>
+              <th class="p-3">Carrera</th>
+              <th class="p-3">Periodo Matrícula</th>
+              <th class="p-3">Mes Inicio</th>
+              <th class="p-3">Seq</th>
+              <th class="p-3">Condición</th>
+              <th class="p-3">Intake Original</th>
+              <th class="p-3">Grupo Vigente</th>
+              <th class="p-3">Créd.</th>
+              <th class="p-3">Prom.</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyTrayectoria" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Panel Validación Alumnos -->
+    <section id="tabValidacion" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-3 border-b border-slate-100 text-xs text-slate-500">
         <span id="infoValidacion">Mostrando hasta 200 filas</span>
-        <span>Haz clic en un código de alumno para filtrar su trayectoria y cursos</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
@@ -125,8 +176,8 @@
             <tr>
               <th class="p-3">Grado</th>
               <th class="p-3">Alumno</th>
-              <th class="p-3">Carreras Involucradas</th>
-              <th class="p-3">Grupo Inicio</th>
+              <th class="p-3">Carreras</th>
+              <th class="p-3">Intake Original</th>
               <th class="p-3">Periodos</th>
               <th class="p-3">Saltos</th>
               <th class="p-3">Res/Ret</th>
@@ -139,36 +190,9 @@
       </div>
     </section>
 
-    <!-- Panel 2: Trayectoria por Periodo -->
-    <section id="tabTrayectoria" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3 border-b border-slate-100 flex justify-between items-center text-xs text-slate-500">
-        <span id="infoTrayectoria">Mostrando hasta 200 filas</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 text-slate-600 uppercase border-b">
-            <tr>
-              <th class="p-3">Alumno</th>
-              <th class="p-3">Carrera</th>
-              <th class="p-3">Periodo</th>
-              <th class="p-3">Mes Inicio</th>
-              <th class="p-3">Seq</th>
-              <th class="p-3">Condición</th>
-              <th class="p-3">Tipo Movimiento</th>
-              <th class="p-3">Grupo Original</th>
-              <th class="p-3">Grupo Vigente</th>
-              <th class="p-3">Créd.</th>
-              <th class="p-3">Prom.</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyTrayectoria" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Panel 3: Resumen Periodo -->
+    <!-- Panel Resumen Periodo -->
     <section id="tabResumen" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3 border-b border-slate-100 flex justify-between items-center text-xs text-slate-500">
+      <div class="p-3 border-b border-slate-100 text-xs text-slate-500">
         <span id="infoResumen">Mostrando hasta 200 filas</span>
       </div>
       <div class="overflow-x-auto">
@@ -177,7 +201,7 @@
             <tr>
               <th class="p-3">Grado</th>
               <th class="p-3">Carrera</th>
-              <th class="p-3">Periodo</th>
+              <th class="p-3">Periodo Matrícula</th>
               <th class="p-3">Considerados</th>
               <th class="p-3">NE</th>
               <th class="p-3">RE</th>
@@ -193,9 +217,9 @@
       </div>
     </section>
 
-    <!-- Panel 4: Grupos y Niveles N1-N4 -->
+    <!-- Panel Grupos y Niveles -->
     <section id="tabNiveles" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3 border-b border-slate-100 flex justify-between items-center text-xs text-slate-500">
+      <div class="p-3 border-b border-slate-100 text-xs text-slate-500">
         <span id="infoNiveles">Mostrando hasta 200 filas</span>
       </div>
       <div class="overflow-x-auto">
@@ -206,10 +230,10 @@
               <th class="p-3">Carrera</th>
               <th class="p-3">Grupo Inicio</th>
               <th class="p-3">Alumnos N1</th>
-              <th class="p-3">Periodo N1</th>
-              <th class="p-3">Periodo N2</th>
-              <th class="p-3">Periodo N3</th>
-              <th class="p-3">Periodo N4</th>
+              <th class="p-3">N1</th>
+              <th class="p-3">N2</th>
+              <th class="p-3">N3</th>
+              <th class="p-3">N4</th>
             </tr>
           </thead>
           <tbody id="tbodyNiveles" class="divide-y divide-slate-100"></tbody>
@@ -217,9 +241,9 @@
       </div>
     </section>
 
-    <!-- Panel 5: Cursos Trayectoria -->
+    <!-- Panel Cursos -->
     <section id="tabCursos" class="tab-panel hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-3 border-b border-slate-100 flex justify-between items-center text-xs text-slate-500">
+      <div class="p-3 border-b border-slate-100 text-xs text-slate-500">
         <span id="infoCursos">Mostrando hasta 200 filas</span>
       </div>
       <div class="overflow-x-auto">
@@ -228,7 +252,7 @@
             <tr>
               <th class="p-3">Alumno</th>
               <th class="p-3">Carrera</th>
-              <th class="p-3">Periodo</th>
+              <th class="p-3">Periodo Matrícula</th>
               <th class="p-3">Código</th>
               <th class="p-3">Curso</th>
               <th class="p-3">Ciclo</th>
@@ -262,6 +286,15 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function indicePeriodoJS(p) {
+      if (!p || p.length < 4) return 0;
+      const anio = parseInt(String(p).slice(0, 4), 10);
+      if (Number.isNaN(anio)) return 0;
+      const m = String(p).slice(4).match(/(\d)/);
+      const bloque = m ? parseInt(m[1], 10) : 1;
+      return anio * 3 + bloque;
     }
 
     async function cargarArchivosDesdeLista(listaArchivos) {
@@ -301,8 +334,7 @@
         DB.cursos = cur;
 
         poblarSelectores();
-        actualizarKPIs();
-        renderizarTablas();
+        renderizarTodo();
 
         badge.textContent = "Datos cargados";
         badge.className = "text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800";
@@ -314,30 +346,25 @@
     }
 
     function poblarSelectores() {
-      const grados = [...new Set(DB.validacion.map(r => r.Base_Grado).filter(Boolean))].sort();
+      const grados = [...new Set(DB.trayectoria.map(r => r.Base_Grado).filter(Boolean))].sort();
       const carreras = [...new Set(DB.trayectoria.map(r => r.Base_Carrera).filter(Boolean))].sort();
       const periodos = [...new Set([
         ...DB.trayectoria.map(r => r.Mat_Periodo),
         ...DB.resumen.map(r => r.Mat_Periodo)
-      ].filter(Boolean))].sort().reverse();
+      ].filter(Boolean))].sort((a, b) => indicePeriodoJS(b) - indicePeriodoJS(a) || b.localeCompare(a));
+
+      const intakes = [...new Set(
+        DB.trayectoria.map(r => r.Grupo_Inicio_Original).filter(Boolean)
+      )].sort((a, b) => indicePeriodoJS(b) - indicePeriodoJS(a) || b.localeCompare(a));
 
       document.getElementById("filtroGrado").innerHTML =
         `<option value="">Todos</option>` + grados.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
       document.getElementById("filtroCarrera").innerHTML =
         `<option value="">Todas</option>` + carreras.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("filtroPeriodo").innerHTML =
-        `<option value="">Todos</option>` + periodos.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
-    }
-
-    function actualizarKPIs() {
-      const validados = DB.validacion.filter(r => r.Estado_Validacion_Alumno === "HISTORIAL_VALIDADO").length;
-      const revision = DB.validacion.filter(r => r.Estado_Validacion_Alumno === "REVISION_PENDIENTE").length;
-
-      document.getElementById("kpiAlumnos").textContent = DB.validacion.length.toLocaleString();
-      document.getElementById("kpiValidados").textContent = validados.toLocaleString();
-      document.getElementById("kpiRevision").textContent = revision.toLocaleString();
-      document.getElementById("kpiTrayectoria").textContent = DB.trayectoria.length.toLocaleString();
-      document.getElementById("kpiCursos").textContent = DB.cursos.length.toLocaleString();
+        `<option value="">Todos los periodos</option>` + periodos.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+      document.getElementById("filtroIntake").innerHTML =
+        `<option value="">Todos los intakes</option>` + intakes.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join("");
     }
 
     function getFiltros() {
@@ -345,74 +372,102 @@
         grado: document.getElementById("filtroGrado").value,
         carrera: document.getElementById("filtroCarrera").value,
         periodo: document.getElementById("filtroPeriodo").value,
-        estadoVal: document.getElementById("filtroEstadoVal").value,
+        intake: document.getElementById("filtroIntake").value,
         condicion: document.getElementById("filtroCondicion").value,
         alumno: document.getElementById("filtroAlumno").value.trim().toLowerCase()
       };
     }
 
-    function seleccionarAlumno(codAlumno) {
-      const input = document.getElementById("filtroAlumno");
-      input.value = codAlumno;
-      renderizarTablas();
+    function seleccionarIntake(intakeVal) {
+      document.getElementById("filtroIntake").value = intakeVal;
+      renderizarTodo();
     }
 
-    function renderizarTablas() {
+    function renderizarTodo() {
       const f = getFiltros();
 
-      // Si hay filtro de Periodo o Condición, obtenemos el set de (Grado|Alumno) presentes en trayectoria con esos filtros
-      let alumnosEnPeriodoSet = null;
-      if (f.periodo || f.condicion) {
-        alumnosEnPeriodoSet = new Set();
-        for (const r of DB.trayectoria) {
-          if (f.periodo && r.Mat_Periodo !== f.periodo) continue;
-          if (f.condicion && r.Calc_Condicion !== f.condicion) continue;
-          alumnosEnPeriodoSet.add(`${r.Base_Grado}|${r.Base_Cod_Alumno}`);
-        }
-      }
-
-      // 1. Validación alumnos
-      const valFil = DB.validacion.filter(r => {
-        if (f.grado && r.Base_Grado !== f.grado) return false;
-        if (f.carrera && !(r.Carreras_Involucradas || "").split(" | ").includes(f.carrera)) return false;
-        if (f.estadoVal && r.Estado_Validacion_Alumno !== f.estadoVal) return false;
-        if (alumnosEnPeriodoSet && !alumnosEnPeriodoSet.has(`${r.Base_Grado}|${r.Base_Cod_Alumno}`)) return false;
-        if (f.alumno && !String(r.Base_Cod_Alumno || "").toLowerCase().includes(f.alumno)) return false;
-        return true;
-      });
-      document.getElementById("infoValidacion").textContent =
-        `Coincidencias: ${valFil.length.toLocaleString()} (mostrando hasta ${LIMITE_FILAS})`;
-      document.getElementById("tbodyValidacion").innerHTML = valFil.slice(0, LIMITE_FILAS).map(r => {
-        const esVal = r.Estado_Validacion_Alumno === "HISTORIAL_VALIDADO";
-        const badgeClass = esVal ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3">${esc(r.Base_Grado)}</td>
-            <td class="p-3 font-mono">
-              <button type="button" onclick="seleccionarAlumno('${esc(r.Base_Cod_Alumno)}')" class="text-indigo-600 hover:underline font-semibold">
-                ${esc(r.Base_Cod_Alumno)}
-              </button>
-            </td>
-            <td class="p-3">${esc(r.Carreras_Involucradas)}</td>
-            <td class="p-3">${esc(r.Grupo_Inicio_Original)}</td>
-            <td class="p-3">${r.Total_Periodos ?? 0}</td>
-            <td class="p-3">${r.Total_Saltos ?? 0}</td>
-            <td class="p-3">${r.Periodos_Reserva_Retiro ?? 0}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full font-medium ${badgeClass}">${esc(r.Estado_Validacion_Alumno)}</span></td>
-            <td class="p-3 text-slate-600">${esc(r.Motivos_Revision)}</td>
-          </tr>`;
-      }).join("");
-
-      // 2. Trayectoria
+      // Base filtrada por Periodo de Matrícula (Mat_Periodo), Grado, Carrera, Intake, Condición y Alumno
       const trayFil = DB.trayectoria.filter(r => {
         if (f.grado && r.Base_Grado !== f.grado) return false;
         if (f.carrera && r.Base_Carrera !== f.carrera) return false;
         if (f.periodo && r.Mat_Periodo !== f.periodo) return false;
-        if (f.estadoVal && r.Estado_Validacion_Alumno !== f.estadoVal) return false;
+        if (f.intake && r.Grupo_Inicio_Original !== f.intake) return false;
         if (f.condicion && r.Calc_Condicion !== f.condicion) return false;
         if (f.alumno && !String(r.Base_Cod_Alumno || "").toLowerCase().includes(f.alumno)) return false;
         return true;
       });
+
+      // Resumen por Intake en el periodo de matrícula filtrado
+      const mapaIntake = new Map();
+      const alumnosTotalesSet = new Set();
+      let neCount = 0, reCount = 0, paCount = 0;
+
+      for (const r of trayFil) {
+        const keyAlumno = `${r.Base_Grado}|${r.Base_Cod_Alumno}`;
+        alumnosTotalesSet.add(keyAlumno);
+        if (r.Calc_Condicion === "NE") neCount++;
+        else if (r.Calc_Condicion === "RE") reCount++;
+        else if (r.Calc_Condicion === "PA") paCount++;
+
+        const intKey = r.Grupo_Inicio_Original || "SIN_INTAKE";
+        if (!mapaIntake.has(intKey)) {
+          mapaIntake.set(intKey, {
+            intake: intKey,
+            alumnos: new Set(),
+            ne: new Set(),
+            re: new Set(),
+            pa: new Set()
+          });
+        }
+        const item = mapaIntake.get(intKey);
+        item.alumnos.add(keyAlumno);
+        if (r.Calc_Condicion === "NE") item.ne.add(keyAlumno);
+        else if (r.Calc_Condicion === "RE") item.re.add(keyAlumno);
+        else if (r.Calc_Condicion === "PA") item.pa.add(keyAlumno);
+      }
+
+      const filasIntake = [...mapaIntake.values()]
+        .map(x => ({
+          intake: x.intake,
+          totalAlumnos: x.alumnos.size,
+          ne: x.ne.size,
+          re: x.re.size,
+          pa: x.pa.size
+        }))
+        .sort((a, b) => indicePeriodoJS(b.intake) - indicePeriodoJS(a.intake) || b.totalAlumnos - a.totalAlumnos);
+
+      const totalUnicosPeriodo = alumnosTotalesSet.size;
+
+      document.getElementById("kpiAlumnos").textContent = totalUnicosPeriodo.toLocaleString();
+      document.getElementById("kpiNE").textContent = neCount.toLocaleString();
+      document.getElementById("kpiRE").textContent = reCount.toLocaleString();
+      document.getElementById("kpiPA").textContent = paCount.toLocaleString();
+      document.getElementById("kpiIntakes").textContent = filasIntake.length.toLocaleString();
+
+      document.getElementById("subtituloIntake").textContent = f.periodo
+        ? `Periodo de matrícula: ${f.periodo}${f.carrera ? " · " + f.carrera : ""}`
+        : "Todos los periodos de matrícula (selecciona un Periodo de Matrícula para ver el corte puntual)";
+      document.getElementById("totalMatriculadosIntake").textContent =
+        `${totalUnicosPeriodo.toLocaleString()} alumnos únicos`;
+
+      document.getElementById("tbodyIntakeResumen").innerHTML = filasIntake.map(row => {
+        const pct = totalUnicosPeriodo > 0 ? ((row.totalAlumnos / totalUnicosPeriodo) * 100).toFixed(1) : "0.0";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-medium">
+              <button type="button" onclick="seleccionarIntake('${esc(row.intake)}')" class="text-indigo-600 hover:underline font-semibold">
+                ${esc(row.intake)}
+              </button>
+            </td>
+            <td class="p-3 font-bold text-slate-900">${row.totalAlumnos.toLocaleString()}</td>
+            <td class="p-3 text-indigo-700 font-medium">${row.ne.toLocaleString()}</td>
+            <td class="p-3 text-emerald-700 font-medium">${row.re.toLocaleString()}</td>
+            <td class="p-3 text-amber-700 font-medium">${row.pa.toLocaleString()}</td>
+            <td class="p-3 text-slate-600">${pct}%</td>
+          </tr>`;
+      }).join("");
+
+      // Tabla Trayectoria
       document.getElementById("infoTrayectoria").textContent =
         `Coincidencias: ${trayFil.length.toLocaleString()} (mostrando hasta ${LIMITE_FILAS})`;
       document.getElementById("tbodyTrayectoria").innerHTML = trayFil.slice(0, LIMITE_FILAS).map(r => `
@@ -423,7 +478,6 @@
           <td class="p-3">${esc(r.Mat_Mes_Inicio)}</td>
           <td class="p-3">${r.Seq_Num_Valida ?? ""}</td>
           <td class="p-3 font-semibold">${esc(r.Calc_Condicion)}</td>
-          <td class="p-3">${esc(r.Tipo_Movimiento_Trayectoria)}</td>
           <td class="p-3">${esc(r.Grupo_Inicio_Original)}</td>
           <td class="p-3">${esc(r.Grupo_Inicio_Vigente)}</td>
           <td class="p-3">${r.Cur_Creditos ?? 0}</td>
@@ -431,7 +485,35 @@
         </tr>
       `).join("");
 
-      // 3. Resumen periodo
+      // Tabla Validación Alumnos (acotada a alumnos presentes en trayFil cuando hay filtro)
+      const valFil = DB.validacion.filter(r => {
+        if (f.grado && r.Base_Grado !== f.grado) return false;
+        if (f.carrera && !(r.Carreras_Involucradas || "").split(" | ").includes(f.carrera)) return false;
+        if (f.intake && r.Grupo_Inicio_Original !== f.intake) return false;
+        if (f.alumno && !String(r.Base_Cod_Alumno || "").toLowerCase().includes(f.alumno)) return false;
+        if ((f.periodo || f.condicion) && !alumnosTotalesSet.has(`${r.Base_Grado}|${r.Base_Cod_Alumno}`)) return false;
+        return true;
+      });
+      document.getElementById("infoValidacion").textContent =
+        `Coincidencias: ${valFil.length.toLocaleString()} (mostrando hasta ${LIMITE_FILAS})`;
+      document.getElementById("tbodyValidacion").innerHTML = valFil.slice(0, LIMITE_FILAS).map(r => {
+        const esVal = r.Estado_Validacion_Alumno === "HISTORIAL_VALIDADO";
+        const badgeClass = esVal ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">${esc(r.Base_Grado)}</td>
+            <td class="p-3 font-mono">${esc(r.Base_Cod_Alumno)}</td>
+            <td class="p-3">${esc(r.Carreras_Involucradas)}</td>
+            <td class="p-3">${esc(r.Grupo_Inicio_Original)}</td>
+            <td class="p-3">${r.Total_Periodos ?? 0}</td>
+            <td class="p-3">${r.Total_Saltos ?? 0}</td>
+            <td class="p-3">${r.Periodos_Reserva_Retiro ?? 0}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full font-medium ${badgeClass}">${esc(r.Estado_Validacion_Alumno)}</span></td>
+            <td class="p-3 text-slate-600">${esc(r.Motivos_Revision)}</td>
+          </tr>`;
+      }).join("");
+
+      // Tabla Resumen Periodo
       const resFil = DB.resumen.filter(r => {
         if (f.grado && r.Base_Grado !== f.grado) return false;
         if (f.carrera && r.Base_Carrera !== f.carrera) return false;
@@ -456,11 +538,11 @@
         </tr>
       `).join("");
 
-      // 4. Grupos y niveles
+      // Tabla Grupos y Niveles
       const nivFil = DB.gruposNiveles.filter(r => {
         if (f.grado && r.Base_Grado !== f.grado) return false;
         if (f.carrera && r.Base_Carrera !== f.carrera) return false;
-        if (f.periodo && ![r.Periodo_N1, r.Periodo_N2, r.Periodo_N3, r.Periodo_N4].includes(f.periodo)) return false;
+        if (f.intake && r.Grupo_Inicio !== f.intake) return false;
         return true;
       });
       document.getElementById("infoNiveles").textContent =
@@ -478,7 +560,7 @@
         </tr>
       `).join("");
 
-      // 5. Cursos
+      // Tabla Cursos
       const curFil = DB.cursos.filter(r => {
         if (f.grado && r.Base_Grado !== f.grado) return false;
         if (f.carrera && r.Base_Carrera !== f.carrera) return false;
@@ -504,16 +586,16 @@
       `).join("");
     }
 
-    ["filtroGrado", "filtroCarrera", "filtroPeriodo", "filtroEstadoVal", "filtroCondicion", "filtroAlumno"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderizarTablas);
-      document.getElementById(id).addEventListener("change", renderizarTablas);
+    ["filtroGrado", "filtroCarrera", "filtroPeriodo", "filtroIntake", "filtroCondicion", "filtroAlumno"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderizarTodo);
+      document.getElementById(id).addEventListener("change", renderizarTodo);
     });
 
     document.getElementById("btnLimpiar").addEventListener("click", () => {
-      ["filtroGrado", "filtroCarrera", "filtroPeriodo", "filtroEstadoVal", "filtroCondicion", "filtroAlumno"].forEach(id => {
+      ["filtroGrado", "filtroCarrera", "filtroPeriodo", "filtroIntake", "filtroCondicion", "filtroAlumno"].forEach(id => {
         document.getElementById(id).value = "";
       });
-      renderizarTablas();
+      renderizarTodo();
     });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
