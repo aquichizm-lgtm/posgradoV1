@@ -1,0 +1,18 @@
+{
+  "trayectoria": [
+    "trayectoria_alumnos.json"
+  ],
+  "resumen": [
+    "resumen_periodo.json"
+  ],
+  "grupos_niveles": [
+    "grupos_niveles.json"
+  ],
+  "validacion_alumnos": [
+    "validacion_alumnos.json"
+  ],
+  "cursos": [
+    "cursos_trayectoria_part_1.json",
+    "cursos_trayectoria_part_2.json"
+  ]
+}
